@@ -484,6 +484,19 @@ class JupyterHub(Application):
         """,
     )
 
+    restrict_cookie_to_ip = Bool(
+        False,
+        config=True,
+        help="""
+        Retrict a cookie to the single IP it authenticated from.
+
+        This does not affect API tokens, but it will be passed to the proxy to
+        enforce the same IP retriction for forwarding to servers.  This
+        significantly improves security at the cost of users needing to log in
+        again whenever their IP changes.
+        """,
+    )
+
     redirect_to_server = Bool(
         True, help="Redirect user to server (if running), instead of control panel."
     ).tag(config=True)
@@ -3272,6 +3285,7 @@ class JupyterHub(Application):
             cookie_secret=self.cookie_secret,
             cookie_host_prefix_enabled=self.cookie_host_prefix_enabled,
             cookie_max_age_days=self.cookie_max_age_days,
+            restrict_cookie_to_ip=self.restrict_cookie_to_ip,
             redirect_to_server=self.redirect_to_server,
             login_url=login_url,
             logout_url=logout_url,

@@ -340,10 +340,14 @@ class Proxy(LoggingConfigurable):
                 f"{spawner._log_name} is pending {spawner.pending}, shouldn't be added to the proxy yet!"
             )
 
+        data = {'user': user.name, 'server_name': server_name}
+        if self.app.restrict_cookie_to_ip:
+            data['client_ip'] = user.client_ip
+
         await self.add_route(
             spawner.proxy_spec,
             spawner.server.host,
-            {'user': user.name, 'server_name': server_name},
+            data,
         )
 
     async def delete_user(self, user, server_name=''):

@@ -384,6 +384,8 @@ class User(Base):
     # Authenticators can store their state here:
     # Encryption is handled elsewhere
     encrypted_auth_state = Column(LargeBinary)
+    # IP client authenticated from (for restrict_cookie_to_ip)
+    client_ip = Column(Unicode(40))
 
     # used in some model fields to differentiate whether an owner or actor
     # is a user or service

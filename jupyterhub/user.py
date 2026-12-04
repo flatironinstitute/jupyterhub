@@ -432,6 +432,10 @@ class User:
                 await self.save_auth_state(auth_state)
         return auth_state
 
+    def set_client_ip(self, client_ip):
+        self.client_ip = client_ip
+        self.db.commit()
+
     async def delete_spawners(self):
         """Call spawner cleanup methods
 

@@ -326,6 +326,10 @@ class BaseHandler(RequestHandler):
         return self.settings.get('cookie_max_age_days', None)
 
     @property
+    def restrict_cookie_to_ip(self):
+        return self.settings.get('restrict_cookie_to_ip', False)
+
+    @property
     def redirect_to_server(self):
         return self.settings.get('redirect_to_server', True)
 
@@ -489,6 +493,8 @@ class BaseHandler(RequestHandler):
             return
         cookie_id = cookie_id.decode('utf8', 'replace')
         u = self.db.query(orm.User).filter(orm.User.cookie_id == cookie_id).first()
+        if u and self.restrict_cookie_to_ip and u.client_ip != self.request.remote_ip:
+            u = None
         user = self._user_from_orm(u)
         if user is None:
             self.log.warning("Invalid cookie token")
@@ -987,6 +993,14 @@ class BaseHandler(RequestHandler):
 
             self.log.info("User logged in: %s", user.name)
             user._auth_refreshed = time.monotonic()
+
+            if self.restrict_cookie_to_ip:
+                user.set_client_ip(self.request.remote_ip)
+                # update spawners
+                for name, spawner in user.spawners.items():
+                    if spawner.ready:
+                        await self.proxy.add_user(user, name)
+
             return user
         else:
             self.statsd.incr('login.failure')
